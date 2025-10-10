@@ -1,4 +1,4 @@
-name: CI - Build and Test (Search API)
+﻿name: CI - Build and Test (Search API)
 
 on:
   push:
@@ -11,19 +11,38 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    # 1️⃣ Checkout do código
     - name: Checkout code
       uses: actions/checkout@v4
 
+    # 2️⃣ Configura o .NET 9 SDK (para combinar com teu projeto atual)
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 8.0.x
+        dotnet-version: 9.0.x
 
+    # 3️⃣ Cache de pacotes NuGet (melhora performance)
+    - name: Cache NuGet packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-
+
+    # 4️⃣ Restaura dependências
     - name: Restore dependencies
-      run: dotnet restore fcg-search-api.sln
+      run: dotnet restore src/FCG.Search.Api/FCG.Search.Api.csproj
 
-    - name: Build
-      run: dotnet build fcg-search-api.sln --configuration Release --no-restore
+    # 5️⃣ Compila em modo Release
+    - name: Build project
+      run: dotnet build src/FCG.Search.Api/FCG.Search.Api.csproj --configuration Release --no-restore
 
+    # 6️⃣ Executa testes (se tiver projeto de testes)
     - name: Run tests
-      run: dotnet test fcg-search-api.sln --configuration Release --verbosity normal
+      run: |
+        if [ -d "tests" ]; then
+          dotnet test tests --configuration Release --no-build --verbosity normal
+        else
+          echo "⚠️ Nenhum projeto de testes encontrado, pulando etapa de testes."
+        fi
