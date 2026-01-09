@@ -202,7 +202,7 @@ app.MapGet("/recommendations/similar/{id}", async (string id, IElasticClient cli
 // ==========================
 app.MapPost("/reindex", async (IElasticClient client) =>
 {
-    var apiUrl = "https://fcg-apim-fiap-klztt.azure-api.net";
+    var apiUrl = "https://fcg-apim-fiap-klztt01.azure-api.net";
     var http = new HttpClient { BaseAddress = new Uri(apiUrl) };
 
     try
